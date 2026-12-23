@@ -1,0 +1,28 @@
+name: SupportAI verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - name: Test API with ephemeral configuration
+        shell: pwsh
+        run: |
+          foreach($key in 'Jwt__Key','Agent__ServiceKey','N8n__WebhookKey'){
+            Set-Item "env:$key" ([guid]::NewGuid().ToString('N'))
+          }
+          dotnet test -m:1
+      - run: npm ci
+        working-directory: frontend/supportai-web
+      - run: npm run build
+        working-directory: frontend/supportai-web
+      - run: npm test -- --watch=false
+        working-directory: frontend/supportai-web

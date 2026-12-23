@@ -1,0 +1,366 @@
+@if (!user()) {
+  <main class="login">
+    <section class="intro">
+      <a class="brand" routerLink="/login"><span>✳</span> SupportAI</a>
+      <div>
+        <small>ORBIT / CUSTOMER CARE</small>
+        <h1>Support for<br />every order.</h1>
+        <p>Track deliveries, ask about a policy, or bring a question to our team.</p>
+      </div>
+      <div class="orbit" aria-hidden="true"><i>✳</i></div>
+      <a routerLink="/health">System health ↗</a>
+    </section>
+    <form (ngSubmit)="signIn()" class="access">
+      <small>YOUR ACCOUNT</small>
+      <h2>{{ page === 'login' ? 'Welcome back' : 'Create an account' }}</h2>
+      @if (page === 'register') {
+        <label>Full name<input name="name" required [(ngModel)]="name" maxlength="70" /></label>
+      }
+      <label
+        >Email<input name="email" type="email" required [(ngModel)]="email" autocomplete="username"
+      /></label>
+      <label
+        >Password<input
+          name="password"
+          type="password"
+          required
+          [(ngModel)]="password"
+          [autocomplete]="page === 'login' ? 'current-password' : 'new-password'"
+      /></label>
+      @if (page === 'register') {
+        <p>Use at least 10 characters with uppercase, lowercase, a number and a symbol.</p>
+      }
+      <button [disabled]="busy()">
+        {{ busy() ? 'Please wait…' : page === 'login' ? 'Sign in →' : 'Create account →' }}
+      </button>
+      <a [routerLink]="page === 'login' ? '/register' : '/login'">{{
+        page === 'login' ? 'Create a customer account' : 'Back to sign in'
+      }}</a>
+      <p role="alert">{{ error() }}</p>
+    </form>
+  </main>
+} @else {
+  <div class="shell">
+    <aside>
+      <a class="brand" routerLink="/home"><span>✳</span> SupportAI</a>
+      <nav>
+        @for (item of nav; track item) {
+          <a [routerLink]="'/' + item" routerLinkActive="active">{{ labels[item] }}</a>
+        }
+      </nav>
+      <div class="account">
+        <b>{{ user()?.displayName }}</b
+        ><small>{{ user()?.role }}</small
+        ><button class="quiet" (click)="session.logout()">Sign out</button>
+      </div>
+    </aside>
+    <main class="workspace">
+      <header>
+        <div>
+          <small>ORBIT / {{ user()?.role }}</small>
+          <h1>{{ labels[page] }}</h1>
+        </div>
+        @if (page !== 'profile') {
+          <button class="quiet" (click)="reload()" [disabled]="busy()">Refresh</button>
+        }
+      </header>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <div role="status">{{ busy() ? 'Working…' : note() }}</div>
+      @if (page === 'home') {
+        @if (user()?.role === 'Customer') {
+          <section class="banner">
+            <h2>How can we help, {{ user()?.displayName }}?</h2>
+            <p>Ask about a delivery or start a support request.</p>
+            <a routerLink="/chat">Ask the assistant →</a>
+          </section>
+        }
+        @if (stats(); as s) {
+          <div class="grid">
+            <article>
+              Customers
+              <h2>{{ s.customers }}</h2>
+            </article>
+            <article>
+              Tickets
+              <h2>{{ s.tickets }}</h2>
+            </article>
+            <article>
+              Active documents
+              <h2>{{ s.documents }}</h2>
+            </article>
+          </div>
+        } @else if (user()?.role !== 'Admin' && !busy() && !error()) {
+          <div class="grid">
+            @if (user()?.role === 'Customer') {
+              <a routerLink="/orders"
+                ><article>
+                  Orders
+                  <h2>{{ orders().length }}</h2>
+                </article></a
+              >
+            }
+            <a routerLink="/tickets"
+              ><article>
+                Visible tickets
+                <h2>{{ tickets().length }}</h2>
+              </article></a
+            >
+          </div>
+        }
+      }
+      @if (page === 'chat') {
+        <div class="chat">
+          <section class="threads">
+            <button (click)="open('')">＋ New chat</button>
+            @for (t of history(); track t.id) {
+              <button class="quiet" [class.selected]="current === t.id" (click)="open(t.id)">
+                {{ t.title }}
+              </button>
+            }
+          </section>
+          <section class="room">
+            <div class="scroll" role="log">
+              @if (!messages().length) {
+                <h2>What can I help you with?</h2>
+                <p>Use synthetic details only. Never send passwords or payment details.</p>
+                @for (
+                  text of ['Show my orders', 'What is the return window?', 'Track order SA-1024'];
+                  track text
+                ) {
+                  <button class="quiet" (click)="question = text">{{ text }}</button>
+                }
+              }
+              @for (m of messages(); track $index) {
+                <article [class.mine]="m.role === 'user'">
+                  <small>{{ m.role === 'user' ? 'You' : 'SupportAI' }}</small>
+                  <p>{{ m.content }}</p>
+                  @for (source of sources(m); track source.chunkId) {
+                    <small
+                      >{{ source.section }} · v{{ source.version }} {{ source.page ? '· p. ' + source.page : '' }}</small
+                    >
+                  }
+                </article>
+              }
+              @for (d of drafts(); track d.id) {
+                <article>
+                  <small>REVIEW BEFORE SUBMITTING</small>
+                  <h3>{{ d.title }}</h3>
+                  <p>{{ d.description }}</p>
+                  <p>{{ d.category }} · {{ d.priority }}</p>
+                  <button (click)="decide(d, 'confirm')">Confirm ticket</button
+                  ><button class="quiet" (click)="decide(d, 'reject')">Reject</button>
+                </article>
+              }
+              <div id="latest"></div>
+            </div>
+            <form (ngSubmit)="send()" class="compose">
+              <input
+                name="message"
+                [(ngModel)]="question"
+                [disabled]="busy()"
+                aria-label="Message"
+                maxlength="2000"
+                placeholder="Ask a question…"
+              /><button [disabled]="busy() || !question.trim()">Send ↑</button>
+            </form>
+          </section>
+        </div>
+      }
+      @if (page === 'orders') {
+        @for (o of orders(); track o.id) {
+          <article>
+            <small>{{ o.status }}</small>
+            <h2>{{ o.number }}</h2>
+            <p>Expected {{ o.expected | date }}</p>
+            <details>
+              <summary>Order details</summary>
+              @for (i of o.items; track $index) {
+                <p>{{ i.product }} × {{ i.quantity }}</p>
+              }
+            </details>
+          </article>
+        } @empty {
+          <p>No orders yet.</p>
+        }
+      }
+      @if (page === 'tickets') {
+        <div class="grid">
+          <section>
+            @if (user()?.role === 'Customer') {
+              <details>
+                <summary>New ticket</summary>
+                <form (ngSubmit)="create()">
+                  <input
+                    aria-label="Title"
+                    placeholder="Title"
+                    name="title"
+                    [(ngModel)]="title"
+                    maxlength="120"
+                    required
+                  /><textarea
+                    aria-label="Description"
+                    name="description"
+                    [(ngModel)]="description"
+                    required
+                    maxlength="2000"
+                  ></textarea
+                  ><button>Submit ticket</button>
+                </form>
+              </details>
+            }
+            @for (t of tickets(); track t.id) {
+              <button class="row" (click)="detail(t.id)">
+                <small>{{ t.status }} · {{ t.priority }}</small
+                >{{ t.title }}
+              </button>
+            } @empty {
+              <p>No tickets in this queue.</p>
+            }
+          </section>
+          @if (ticket(); as t) {
+            <article>
+              <small>{{ t.id }}</small>
+              <h2>{{ t.title }}</h2>
+              <p>{{ t.description }}</p>
+              <p>{{ t.category }} · {{ t.priority }} · {{ t.status }}</p>
+              @if (user()?.role === 'SupportEmployee') {
+                @if (!t.assigneeId) {
+                  <button (click)="change('claim', 'self')">Assign to me</button>
+                } @else {
+                  <label
+                    >Priority<select
+                      #priority
+                      [value]="t.priority"
+                      (change)="change('priority', priority.value)"
+                    >
+                      @for (x of ['Low', 'Normal', 'High']; track x) {
+                        <option>{{ x }}</option>
+                      }
+                    </select></label
+                  >
+                  <label
+                    >Category<select
+                      #category
+                      [value]="t.category"
+                      (change)="change('category', category.value)"
+                    >
+                      @for (x of ['Delivery', 'Returns', 'Product', 'Other']; track x) {
+                        <option>{{ x }}</option>
+                      }
+                    </select></label
+                  >
+                  @if (t.status !== 'Closed') {
+                    <button
+                      (click)="
+                        change(
+                          'status',
+                          t.status === 'Open'
+                            ? 'InProgress'
+                            : t.status === 'InProgress'
+                              ? 'Resolved'
+                              : 'Closed'
+                        )
+                      "
+                    >
+                      {{
+                        t.status === 'Open'
+                          ? 'Start work'
+                          : t.status === 'InProgress'
+                            ? 'Resolve'
+                            : 'Close ticket'
+                      }}
+                    </button>
+                  }
+                  <details>
+                    <summary>Related conversation</summary>
+                    @for (m of t.conversation; track $index) {
+                      <p>{{ m.role }} · {{ m.content }}</p>
+                    }
+                  </details>
+                }
+              }
+              <h3>Comments</h3>
+              @for (c of t.comments; track $index) {
+                <p>{{ c.body }} · {{ c.created | date: 'short' }}</p>
+              }
+              @if (t.status !== 'Closed' && (user()?.role === 'Customer' || t.assigneeId)) {
+                <form (ngSubmit)="change('comments', comment)">
+                  <input
+                    aria-label="Comment"
+                    name="comment"
+                    [(ngModel)]="comment"
+                    maxlength="1500"
+                    required
+                  /><button>Add comment</button>
+                </form>
+              }
+            </article>
+          }
+        </div>
+      }
+      @if (page === 'profile') {
+        <article>
+          <h2>{{ user()?.displayName }}</h2>
+          <p>{{ user()?.email }}</p>
+          <p>{{ user()?.role }}</p>
+        </article>
+      }
+      @if (page === 'users') {
+        @for (u of users(); track u.id) {
+          <article>
+            <b>{{ u.displayName }}</b>
+            <p>{{ u.email }}</p>
+            <label
+              >Role<select #roleSelect [value]="u.role" [disabled]="u.id === user()?.id">
+                <option>Customer</option>
+                <option>SupportEmployee</option>
+                <option>Admin</option>
+              </select></label
+            >
+            @if (u.id !== user()?.id) {
+              <button (click)="role(u, roleSelect.value)">Save role</button>
+            }
+          </article>
+        }
+      }
+      @if (page === 'knowledge') {
+        <article>
+          <label>Policy PDF · up to 5 MB<input #file type="file" accept="application/pdf" /></label
+          ><button [disabled]="busy()" (click)="upload(file)">Upload & index</button>
+        </article>
+        @for (d of docs(); track d.id) {
+          <article>
+            <small>{{ d.state }} · v{{ d.version }} · {{ d.active ? 'Active' : 'Inactive' }}</small>
+            <h3>{{ d.name }}</h3>
+            @if (d.state === 'Indexed') {
+              <button (click)="documentAction(d, d.active ? 'retire' : 'activate')">
+                {{ d.active ? 'Retire' : 'Activate' }}
+              </button>
+            }
+            @if (d.state === 'Failed') {
+              <button (click)="documentAction(d, 'retry')">Retry</button>
+            }
+            <button class="quiet" (click)="documentAction(d, 'delete')">Delete</button>
+          </article>
+        } @empty {
+          <p>No documents yet.</p>
+        }
+      }
+      @if (page === 'activity' && stats(); as s) {
+        <p>Local notifications · {{ s.delivered }} delivered · {{ s.pending }} pending · {{ s.uncertain }} unknown</p>
+        <p>
+          {{ s.calls }} chat calls · {{ s.failures }} action failures · Mean chat latency
+          {{ s.averageMs ?? '—' }} ms
+        </p>
+        @for (log of s.logs; track $index) {
+          <article>
+            {{ log.created | date: 'short' }} · {{ log.tool }} ·
+            {{ log.success ? 'Success' : 'Failed' }} · {{ log.durationMs }} ms
+          </article>
+        }
+      }
+    </main>
+  </div>
+}

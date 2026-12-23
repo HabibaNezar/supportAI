@@ -1,0 +1,20 @@
+<main>
+  <header><strong><span>✳</span> SupportAI</strong><small>Local development</small></header>
+  <section>
+    <h1>System health</h1>
+    <p role="status">{{ loading() ? 'Checking services…' : !health() ? 'Could not verify API health. Check the local server and retry.' : health()?.ready ? 'All services are ready.' : 'The API is online. Some services need attention.' }}</p>
+    <ul>
+      @for (service of services; track service.key) {
+        <li>
+          <div><b>{{ service.name }}</b><small>{{ service.role }}</small></div>
+          @if (health(); as data) {
+            <span [class.ok]="data[service.key]" class="badge">{{ data[service.key] ? 'Ready' : 'Unavailable' }}</span>
+          } @else {
+            <small>{{ loading() ? 'Checking…' : 'Unknown' }}</small>
+          }
+        </li>
+      }
+    </ul>
+    <button type="button" (click)="refresh()" [disabled]="loading()">Check again</button>
+  </section>
+</main>

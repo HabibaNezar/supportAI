@@ -1,0 +1,357 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f7f9;
+  color: #162c39;
+  font:
+    16px/1.55 'Segoe UI',
+    sans-serif;
+}
+a {
+  color: #10665f;
+  text-decoration: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 1rem;
+}
+h1,
+h2 {
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+h2 {
+  font-size: 1.7rem;
+}
+small {
+  display: block;
+  color: #516975;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  padding: 0.77rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #cbd8dc;
+  background: white;
+  color: inherit;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0.3rem 0 1rem;
+}
+button,
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+button {
+  background: #10675e;
+  color: white;
+  border: 0;
+}
+button:hover {
+  filter: brightness(0.92);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.quiet {
+  background: #eaf0f2;
+  color: #204753;
+  margin: 0.25rem;
+}
+.login,
+.shell,
+.chat,
+.grid,
+.compose {
+  display: grid;
+}
+.login {
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  background: white;
+}
+.intro,
+aside,
+.banner {
+  background: #102e38;
+  color: white;
+}
+.intro {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  justify-content: space-between;
+  flex-direction: column;
+  padding: 8%;
+}
+.intro small,
+.intro a,
+.banner a,
+aside small {
+  color: #91e6cf;
+}
+.intro h1 {
+  font-size: clamp(3rem, 6vw, 6.8rem);
+  margin: 1rem 0;
+}
+.intro p {
+  max-width: 22rem;
+  color: #d6e8e9;
+  font-size: 1.2rem;
+}
+.orbit {
+  position: absolute;
+  z-index: -1;
+  width: 38vw;
+  aspect-ratio: 1;
+  bottom: -16vw;
+  right: -10vw;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4c9897;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4vw #1f4d54,
+    0 0 0 8vw #193f47;
+}
+.orbit i {
+  font: normal 30vw/1 system-ui;
+  color: #4eafa2;
+}
+.access {
+  align-self: center;
+  width: min(80%, 400px);
+  margin: 3rem auto;
+}
+.access h2 {
+  font-size: 2.4rem;
+  margin: 1rem 0 2rem;
+}
+.access button {
+  width: 100%;
+  margin: 1rem 0;
+}
+.brand {
+  display: block;
+  color: white;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.brand span {
+  color: #7ce5c8;
+}
+.shell {
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  padding: 2rem 1.2rem;
+}
+nav a {
+  display: block;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.4rem;
+  color: #c8dfe4;
+  border-radius: 10px;
+}
+.active,
+nav a:hover {
+  background: #22515a;
+  color: white;
+}
+.account {
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+.workspace {
+  padding: clamp(1.2rem, 4vw, 4rem);
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+header h1 {
+  margin: 0.45rem 0;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+.banner,
+article,
+.room,
+.threads,
+.row,
+details {
+  padding: 1.4rem;
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+article,
+.room,
+.threads,
+.row,
+details {
+  background: white;
+  border: 1px solid #dce5e9;
+}
+.banner {
+  padding: 2.5rem;
+  background: linear-gradient(120deg, #102e38, #116a62);
+}
+.chat {
+  grid-template-columns: minmax(170px, 24%) minmax(0, 1fr);
+  gap: 1rem;
+}
+.room,
+.threads {
+  height: 71dvh;
+}
+.room {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.threads,
+.scroll {
+  overflow: auto;
+}
+.threads button,
+.row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: #163740;
+  background: #f0f4f7;
+  margin: 0 0 0.65rem;
+  overflow-wrap: anywhere;
+}
+.threads button:first-child,
+.threads .selected {
+  background: #10675e;
+  color: white;
+}
+.scroll article {
+  max-width: 88%;
+  background: #f4f7fa;
+  border: 0;
+}
+.scroll p {
+  white-space: pre-wrap;
+  margin: 0.3rem 0;
+}
+.scroll .mine {
+  margin-left: auto;
+  background: #def4ef;
+}
+.compose {
+  grid-template-columns: 1fr auto;
+  gap: 0.55rem;
+  padding-top: 1rem;
+}
+.compose input {
+  margin: 0;
+}
+details {
+  padding: 0.8rem;
+}
+summary {
+  color: #14685e;
+}
+[role='alert'] {
+  color: #ab2d19;
+}
+[role='status'] {
+  color: #10675e;
+  margin-bottom: 0.6rem;
+}
+@media (max-width: 800px) {
+  .login,
+  .shell,
+  .chat {
+    grid-template-columns: 100%;
+  }
+  .intro {
+    gap: 2rem;
+  }
+  .intro h1 {
+    font-size: 2.5rem;
+  }
+  aside {
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  nav,
+  .threads {
+    display: flex;
+    gap: 0.4rem;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  nav a {
+    margin: 0;
+  }
+  .account {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .account button {
+    margin-left: auto;
+  }
+  .threads {
+    height: auto;
+    padding: 0.6rem;
+  }
+  .threads button {
+    width: auto;
+    margin: 0;
+  }
+  .room {
+    height: 62dvh;
+    padding: 0.85rem;
+  }
+  .workspace {
+    padding: 1rem;
+  }
+  .intro p {
+    font-size: 1rem;
+  }
+  .brand {
+    font-size: 1.25rem;
+  }
+}
